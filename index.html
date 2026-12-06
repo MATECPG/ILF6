@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathe-Check Kapitel I – Brüche und Dezimalbrüche</title>
+<style>
+:root{--teal:#2e8b7a;--teal-l:#eaf5f2;--red:#e05a47;--yel:#f2b632;--grn:#3aa05a;--ink:#222}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f7f6;color:var(--ink);font-size:19px;line-height:1.45}
+header{background:var(--teal);color:#fff;padding:14px 20px;font-weight:700;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+header small{font-weight:400;opacity:.9}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+.card{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:24px;margin-bottom:18px}
+h1{font-size:26px;margin:0 0 12px}
+h2{font-size:22px;margin:0 0 10px}
+p{margin:0 0 12px}
+.btn{display:inline-block;border:0;border-radius:12px;background:var(--teal);color:#fff;font-size:19px;font-weight:700;padding:14px 22px;cursor:pointer;margin:6px 6px 0 0}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:#fff;color:var(--teal);border:2px solid var(--teal)}
+.btn.small{font-size:16px;padding:10px 16px}
+input[type=text]{font-size:22px;padding:12px 14px;border:2px solid #9cb;border-radius:12px;width:100%;max-width:320px}
+input[type=text]:focus{outline:3px solid #bfe3da;border-color:var(--teal)}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+.opt{border:2px solid #cfdcd8;background:#fff;border-radius:14px;padding:16px;font-size:22px;cursor:pointer;text-align:center;min-height:68px;display:flex;align-items:center;justify-content:center}
+.opt:hover{border-color:var(--teal)}
+.opt.sel{border-color:var(--teal);background:var(--teal-l);box-shadow:0 0 0 2px var(--teal) inset}
+.idk{margin-top:14px;background:none;border:0;color:#666;text-decoration:underline;font-size:17px;cursor:pointer}
+.q{font-size:24px;margin:6px 0 4px}
+.fr{display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap}
+.frc{display:inline-flex;flex-direction:column;text-align:center;font-size:.85em;line-height:1.1;margin:0 .12em}
+.frc span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+.ov{text-decoration:overline}
+.prog{height:10px;background:#dde7e4;border-radius:6px;overflow:hidden;margin-bottom:14px}
+.prog div{height:100%;background:var(--teal);transition:width .3s}
+.topic{display:inline-block;background:var(--teal);color:#fff;border-radius:8px;padding:2px 10px;font-size:15px;font-weight:700;margin-bottom:8px}
+.conf{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.conf .opt{flex-direction:column;font-size:17px;gap:4px}
+.conf .opt span{font-size:40px;line-height:1}
+.hint{background:#fff7e0;border:1px solid #e8c15a;border-radius:10px;padding:10px 14px;font-size:16px;margin-top:14px}
+table.res{width:100%;border-collapse:collapse;font-size:17px}
+table.res td,table.res th{padding:9px 6px;border-bottom:1px solid #e2ebe8;text-align:left;vertical-align:top}
+.dot{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;margin-right:6px}
+.g{background:var(--grn)}.y{background:var(--yel)}.r{background:var(--red)}
+.note{font-size:15px;color:#555}
+.plan li{margin-bottom:10px}
+.legend{font-size:15px;color:#555;margin-top:8px}
+.big{font-size:22px}
+@media (max-width:520px){.opts{grid-template-columns:1fr}.conf .opt span{font-size:32px}}
+@media print{header,.noprint{display:none}body{background:#fff}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header><span>Mathe-Check · Kapitel I</span><small>Brüche und Dezimalbrüche</small></header>
+<main id="app"></main>
+
+<script>
+"use strict";
+// ---------- helpers
+const fr=(a,b,neg)=>`<span class="fr">${neg?'−':''}<span class="frc"><span>${a}</span><span>${b}</span></span></span>`;
+const mx=(w,a,b,neg)=>`<span class="fr">${neg?'−':''}${w}<span class="frc"><span>${a}</span><span>${b}</span></span></span>`;
+function rectSvg(n,k){let s=`<svg width="${n*46+4}" height="44" style="vertical-align:middle">`;for(let i=0;i<n;i++)s+=`<rect x="${2+i*46}" y="2" width="46" height="40" fill="${i<k?'#7cc4b4':'#fff'}" stroke="#333" stroke-width="2"/>`;return s+'</svg>';}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- content: topics, questions, plan mapping (Seiten = Kurzheft)
+const TOPICS=[
+ {id:'G',title:'Grundlagen',page:1,ex:'Einmaleins, Teilbarkeit, Einheiten, negative Zahlen',
+  qs:[
+   {t:'Rechne: &nbsp; 7 · 8 = ?',type:'num',a:['56'],task:1,label:'Einmaleins'},
+   {t:'Welche Zahl kann man <b>ohne Rest durch 3</b> teilen?',type:'mc',opts:['124','135','142','251'],a:1,task:2,label:'Teilbarkeit'},
+   {t:'2 h = ? min',type:'num',a:['120'],unit:'min',task:3,label:'Einheiten'},
+   {t:'Welche Zahl ist <b>kleiner</b>?',type:'mc',opts:['−5','−2'],a:0,task:4,label:'Negative Zahlen'}]},
+ {id:'1.1',title:'Bruchteile und Anteile',page:2,ex:`z. B. ${fr(3,4)} von 20 €`,yel:[1,3],red:[1,2,3,4],
+  qs:[{t:`Welcher Bruchteil ist gefärbt?<br>${rectSvg(5,2)}`,type:'mc',opts:[fr(2,5),fr(3,5),fr(2,3),fr(5,2)],a:0},
+      {t:`${fr(3,4)} von 12 € = ? €`,type:'num',a:['9'],unit:'€'}]},
+ {id:'1.2',title:'Kürzen und Erweitern',page:3,ex:`z. B. ${fr(6,8)} = ${fr(3,4)}`,yel:[3,4],red:[1,2,3,4],
+  qs:[{t:`Kürze vollständig: &nbsp; ${fr(8,12)}`,type:'mc',opts:[fr(4,6),fr(2,3),fr(3,4),fr(1,2)],a:1},
+      {t:`Ergänze: &nbsp; ${fr(3,4)} = ${fr('?',20)} &nbsp; Was ist das Fragezeichen?`,type:'num',a:['15']}]},
+ {id:'1.3',title:'Gemischte Zahlen und unechte Brüche',page:4,ex:`z. B. ${fr(7,2)} = ${mx(3,1,2)}`,yel:[3,4],red:[1,2,3,4],
+  qs:[{t:`Schreibe ${fr(7,2)} als gemischte Zahl.`,type:'mc',opts:[mx(3,1,2),mx(2,1,2),mx(3,1,7),mx(1,5,2)],a:0},
+      {t:`Schreibe ${mx(2,1,3)} als unechten Bruch.`,type:'mc',opts:[fr(5,3),fr(7,3),fr(6,3),fr(3,7)],a:1}]},
+ {id:'1.4',title:'Brüche vergleichen, kgV',page:5,ex:`z. B. ${fr(2,3)} &lt; ${fr(3,4)}`,yel:[1,3],red:[1,2,3,4],
+  qs:[{t:`Welcher Bruch ist <b>größer</b>?`,type:'mc',opts:[fr(3,5),fr(3,8)],a:0},
+      {t:'kgV(4; 6) = ?',type:'num',a:['12']}]},
+ {id:'1.5',title:'Negative Brüche (rationale Zahlen)',page:6,ex:`z. B. ${fr(1,2,true)} &gt; ${fr(3,4,true)}`,yel:[1,2],red:[1,2,3,4],
+  qs:[{t:`Welche Zahl ist <b>größer</b>?`,type:'mc',opts:[fr(1,2,true),fr(3,4,true)],a:0},
+      {t:'(−6) : 3 = ?',type:'num',a:['-2']}]},
+ {id:'1.6',title:'Dezimalbrüche',page:7,ex:`z. B. ${fr(7,10)} = 0,7`,yel:[2,3],red:[1,2,3],
+  qs:[{t:`Schreibe ${fr(7,100)} als Kommazahl.`,type:'mc',opts:['0,7','0,07','7,100','0,007'],a:1},
+      {t:'Schreibe 0,25 als gekürzten Bruch.',type:'mc',opts:[fr(1,4),fr(25,10),fr(2,5),fr(1,25)],a:0}]},
+ {id:'1.7',title:'Dezimalbrüche vergleichen',page:8,ex:'z. B. 0,8 &gt; 0,75',yel:[1,2],red:[1,2,3,4],
+  qs:[{t:'Welche Zahl ist <b>größer</b>?',type:'mc',opts:['0,8','0,75'],a:0},
+      {t:'Welche Zahl ist <b>größer</b>?',type:'mc',opts:['−0,3','−0,5'],a:0}]},
+ {id:'1.8',title:'Umwandeln und Runden',page:9,ex:`z. B. ${fr(3,4)} = 0,75`,yel:[1,2],red:[1,2,3,4],
+  qs:[{t:`Schreibe ${fr(3,4)} als Kommazahl.`,type:'mc',opts:['0,34','0,75','0,43','3,4'],a:1},
+      {t:'Runde 2,46 auf Zehntel.',type:'mc',opts:['2,4','2,5','2,46','3'],a:1}]},
+ {id:'1.9',title:'Periodische Dezimalbrüche',page:10,ex:`z. B. ${fr(1,3)} = 0,333…`,yel:[1],red:[1,2],
+  qs:[{t:`Schreibe ${fr(1,3)} als Kommazahl.`,type:'mc',opts:['0,3','0,333…','0,13','3,1'],a:1},
+      {t:'Welcher Bruch hat eine <b>Periode</b> (die Ziffern wiederholen sich)?',type:'mc',opts:[fr(1,2),fr(2,5),fr(2,9),fr(3,10)],a:2}]}
+];
+const CONF=[{e:'😀',t:'Das kann ich'},{e:'😐',t:'Ein bisschen'},{e:'😟',t:'Noch nicht'}];
+
+// ---------- state
+const S={name:'',step:0,conf:{},ans:{}};
+const app=document.getElementById('app');
+// sequence: for each topic: conf screen, then questions
+const SEQ=[];TOPICS.forEach((t,ti)=>{SEQ.push({k:'conf',ti});t.qs.forEach((q,qi)=>SEQ.push({k:'q',ti,qi}))});
+
+function start(){
+ app.innerHTML=`<div class="card"><h1>Hallo! 👋</h1>
+ <p>Hier prüfst du, was du in <b>Kapitel I</b> schon gut kannst.</p>
+ <p>Du bekommst <b>kurze Aufgaben</b>. Das ist <b>keine Note</b>.</p>
+ <p>Am Ende bekommst du einen <b>Plan</b>: Welche Aufgaben im Heft sollst du machen?</p>
+ <p class="hint">Tipp: Du darfst einen Zettel zum Rechnen nehmen. Wenn du etwas nicht weißt, klicke auf <b>„Weiß ich nicht“</b>. Nicht raten!</p>
+ <p style="margin-top:18px"><b>Dein Vorname:</b></p>
+ <input type="text" id="nm" maxlength="20" autocomplete="off" placeholder="z. B. Ali">
+ <p class="note" style="margin-top:8px">Nur den Vornamen. Es wird nichts gespeichert oder verschickt.</p>
+ <button class="btn" id="go" disabled>Los geht's</button></div>`;
+ const nm=document.getElementById('nm'),go=document.getElementById('go');
+ nm.addEventListener('input',()=>{nm.value=nm.value.replace(/[^A-Za-zÄÖÜäöüßÀ-ÿ\- ]/g,'');go.disabled=nm.value.trim().length<2});
+ nm.addEventListener('keydown',e=>{if(e.key==='Enter'&&!go.disabled)go.click()});
+ go.onclick=()=>{S.name=nm.value.trim().split(/\s+/)[0];S.step=0;render()};
+ nm.focus();
+}
+function progress(){return `<div class="prog"><div style="width:${Math.round(100*S.step/SEQ.length)}%"></div></div>`}
+function render(){
+ if(S.step>=SEQ.length)return results();
+ const it=SEQ[S.step],T=TOPICS[it.ti];
+ if(it.k==='conf'){
+  app.innerHTML=`<div class="card">${progress()}<div class="topic">Thema ${T.id==='G'?'':T.id} · ${T.title}</div>
+  <h2>Wie sicher bist du bei diesem Thema?</h2><p class="big">${T.ex}</p>
+  <div class="conf">${CONF.map((c,i)=>`<button class="opt" data-i="${i}"><span>${c.e}</span>${c.t}</button>`).join('')}</div>
+  ${S.step>0?'<button class="btn ghost small noprint" id="back">← Zurück</button>':''}</div>`;
+  app.querySelectorAll('.conf .opt').forEach(b=>b.onclick=()=>{S.conf[T.id]=+b.dataset.i;S.step++;render()});
+ } else {
+  const q=T.qs[it.qi],key=T.id+'_'+it.qi;
+  let body='';
+  if(q.type==='mc') body=`<div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+  else body=`<p style="margin-top:14px"><input type="text" id="inp" inputmode="text" autocomplete="off" style="max-width:200px"> ${q.unit||''}</p><button class="btn" id="ok" disabled>Weiter</button>`;
+  app.innerHTML=`<div class="card">${progress()}<div class="topic">${T.id==='G'?'Grundlagen':'Thema '+T.id} · Aufgabe ${it.qi+1} von ${T.qs.length}</div>
+  <div class="q">${q.t}</div>${body}
+  <div><button class="idk" id="idk">Weiß ich nicht</button></div>
+  <button class="btn ghost small noprint" id="back">← Zurück</button></div>`;
+  if(q.type==='mc') app.querySelectorAll('.opts .opt').forEach(b=>b.onclick=()=>{S.ans[key]=(+b.dataset.i===q.a);S.step++;render()});
+  else{const inp=document.getElementById('inp'),ok=document.getElementById('ok');
+   inp.addEventListener('input',()=>ok.disabled=!inp.value.trim());
+   inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&inp.value.trim())ok.click()});
+   ok.onclick=()=>{const v=inp.value.trim().replace(/[−–]/g,'-').replace(/\s/g,'').replace(/(€|min)$/,'');S.ans[key]=q.a.includes(v);S.step++;render()};inp.focus();}
+  document.getElementById('idk').onclick=()=>{S.ans[key]=false;S.step++;render()};
+ }
+ const bk=document.getElementById('back');if(bk)bk.onclick=()=>{S.step--;render()};
+}
+
+// ---------- evaluation
+function evaluate(){
+ const rows=[],steps=[];
+ TOPICS.forEach(T=>{
+  const res=T.qs.map((q,i)=>!!S.ans[T.id+'_'+i]);const n=res.filter(Boolean).length;
+  const level=n===T.qs.length?'g':(T.id==='G'?(n>=2?'y':'r'):(n>=1?'y':'r'));
+  const c=S.conf[T.id];
+  let cal='';
+  if(c===0&&level!=='g')cal='Du warst sicher, aber hier fehlt noch etwas. Üben lohnt sich!';
+  else if(c===2&&level==='g')cal='Du kannst mehr, als du denkst!';
+  else if(c===1&&level==='g')cal='Gut gemacht!';
+  let todo='';
+  if(T.id==='G'){
+   const wrong=T.qs.filter((q,i)=>!res[i]);
+   if(wrong.length){todo=`Seite 1: Aufgabe${wrong.length>1?'n':''} ${wrong.map(q=>q.task).join(', ')} (${wrong.map(q=>q.label).join(', ')})`;}
+  } else if(level==='y') todo=`Seite ${T.page}: Merkkasten lesen, ${T.yel.length>1?'Aufgaben':'Aufgabe'} ${T.yel.join(' und ')}`;
+  else if(level==='r') todo=`Seite ${T.page}: Merkkasten genau lesen, Aufgaben ${T.red.join(', ')}. Frag nach, wenn du nicht weiterkommst.`;
+  rows.push({T,n,tot:T.qs.length,level,c,cal});
+  if(todo)steps.push({T,level,todo});
+ });
+ return {rows,steps};
+}
+const LV={g:'Kann ich',y:'Noch üben',r:'Wiederholen'};
+function results(){
+ const {rows,steps}=evaluate();
+ const date=new Date().toLocaleDateString('de-DE');
+ app.innerHTML=`<div class="card"><h1>Super, ${esc(S.name)}! 🎉</h1><p>Du bist fertig. Hier ist dein Ergebnis.</p>
+ <table class="res"><tr><th>Thema</th><th>Du dachtest</th><th>Ergebnis</th></tr>
+ ${rows.map(r=>`<tr><td><b>${r.T.id==='G'?'':r.T.id+' '}</b>${r.T.title}${r.cal?`<div class="note">${r.cal}</div>`:''}</td><td style="font-size:26px">${r.c!=null?CONF[r.c].e:''}</td><td><span class="dot ${r.level}"></span>${LV[r.level]}<div class="note">${r.n} von ${r.tot} richtig</div></td></tr>`).join('')}
+ </table><div class="legend"><span class="dot g"></span>kann ich &nbsp; <span class="dot y"></span>noch üben &nbsp; <span class="dot r"></span>wiederholen</div></div>
+ <div class="card"><h2>Dein Plan für das Heft</h2>
+ ${steps.length?`<ol class="plan">${steps.map(s=>`<li><span class="dot ${s.level}"></span><b>${s.T.id==='G'?'Grundlagen':s.T.id+' '+s.T.title}</b><br>${s.todo}</li>`).join('')}</ol>
+ <p class="note">Alle anderen Seiten darfst du überspringen. Die Lösungen stehen auf Seite 11. Kontrolliere selbst.</p>`:
+ `<p>Wow, alles richtig! Mach im Heft die Aufgaben mit ★ oder frag nach einer Extra-Aufgabe.</p>`}
+ <button class="btn" id="dl">⬇ Plan herunterladen (PDF)</button>
+ <button class="btn ghost" id="again">Neu starten</button></div>`;
+ document.getElementById('dl').onclick=()=>downloadPlan(rows,steps,date);
+ document.getElementById('again').onclick=()=>{if(confirmRestart()){S.conf={};S.ans={};S.step=0;start()}};
+}
+function confirmRestart(){return true}
+
+// ---------- tiny PDF writer (Helvetica, WinAnsi) – keine externen Bibliotheken
+function winAnsi(s){
+ const map={'€':0x80,'„':0x84,'…':0x85,'–':0x96,'—':0x97,'“':0x93,'”':0x94,'‘':0x91,'’':0x92,'−':0x2D,'★':0x2A};
+ let out='';for(const ch of s){const c=ch.codePointAt(0);if(map[ch]!==undefined)out+=String.fromCharCode(map[ch]);else if(c<256)out+=ch;else out+='?';}
+ return out.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+}
+const HELV_W=(()=>{ // Helvetica widths for ASCII 32..126 (per 1000)
+ const w=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+ return (ch,bold)=>{const c=ch.charCodeAt(0);const v=(c>=32&&c<=126)?w[c-32]:556;return bold?v*1.06:v;};
+})();
+function textWidth(s,size,bold){let t=0;for(const ch of s)t+=HELV_W(ch,bold);return t*size/1000}
+function wrap(s,size,maxW,bold){const words=s.split(' ');const lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(textWidth(t,size,bold)>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines}
+function downloadPlan(rows,steps,date){
+ const W=595.28,H=841.89,M=50;const pages=[];let ops=[];let y=H-M;
+ const col={g:[0.227,0.627,0.353],y:[0.949,0.714,0.196],r:[0.878,0.353,0.278],teal:[0.18,0.545,0.478]};
+ const txt=(x,yy,s,size,bold,c)=>{ops.push(`${(c||[0.13,0.13,0.13]).join(' ')} rg BT /${bold?'F2':'F1'} ${size} Tf ${x.toFixed(1)} ${yy.toFixed(1)} Td (${winAnsi(s)}) Tj ET`)};
+ const dot=(x,yy,r,c)=>{const k=0.5523*r;ops.push(`${c.join(' ')} rg ${x+r} ${yy} m ${x+r} ${yy+k} ${x+k} ${yy+r} ${x} ${yy+r} c ${x-k} ${yy+r} ${x-r} ${yy+k} ${x-r} ${yy} c ${x-r} ${yy-k} ${x-k} ${yy-r} ${x} ${yy-r} c ${x+k} ${yy-r} ${x+r} ${yy-k} ${x+r} ${yy} c f`)};
+ const box=(x,yy,s)=>ops.push(`0.3 0.3 0.3 RG 1 w ${x} ${yy} ${s} ${s} re S`);
+ const line=(x1,y1,x2,y2,c)=>ops.push(`${(c||[0.8,0.8,0.8]).join(' ')} RG 0.8 w ${x1} ${y1} m ${x2} ${y2} l S`);
+ const need=h=>{if(y-h<M){pages.push(ops.join('\n'));ops=[];y=H-M}};
+ ops.push(`${col.teal.join(' ')} rg 0 ${H-70} ${W} 70 re f`);
+ txt(M,H-45,'Mein Lernplan – Mathe Kapitel I',20,true,[1,1,1]);
+ y=H-105;txt(M,y,'Name: '+S.name,13,true);txt(W-M-150,y,'Datum: '+date,12,false);
+ y-=34;txt(M,y,'So lief mein Check',14,true,col.teal);y-=8;line(M,y,W-M,y,col.teal);y-=20;
+ txt(M,y,'Thema',10,true);txt(330,y,'Ich dachte',10,true);txt(420,y,'Ergebnis',10,true);y-=16;
+ const CT=['kann ich','ein bisschen','noch nicht'];
+ rows.forEach(r=>{need(20);txt(M,y,(r.T.id==='G'?'':r.T.id+'  ')+r.T.title,11,false);txt(330,y,r.c!=null?CT[r.c]:'-',11,false);dot(426,y+4,5,col[r.level]);txt(436,y,LV[r.level]+' ('+r.n+'/'+r.tot+')',11,false);y-=6;line(M,y,W-M,y);y-=14;});
+ y-=14;need(40);txt(M,y,'Das mache ich im Heft',14,true,col.teal);y-=8;line(M,y,W-M,y,col.teal);y-=22;
+ if(!steps.length){txt(M,y,'Alles richtig! Ich mache die Aufgaben mit Stern oder frage nach einer Extra-Aufgabe.',11,false);y-=18;}
+ steps.forEach(s=>{const head=s.T.id==='G'?'Grundlagen':s.T.id+'  '+s.T.title;const lines=wrap(s.todo,11,W-2*M-40,false);need(22+lines.length*15);
+  box(M,y-2,12);dot(M+28,y+4,5,col[s.level]);txt(M+40,y,head,12,true);y-=16;lines.forEach(l=>{txt(M+40,y,l,11,false);y-=15});y-=8;});
+ y-=10;need(70);
+ txt(M,y,'Alle anderen Seiten darf ich überspringen.',11,false);y-=16;
+ txt(M,y,'Die Lösungen stehen auf Seite 11. Ich kontrolliere selbst und hake ab.',11,false);y-=16;
+ txt(M,y,'Wenn ich nicht weiterkomme, frage ich nach.',11,false);
+ pages.push(ops.join('\n'));
+ // assemble
+ const objs=[];const add=s=>{objs.push(s);return objs.length};
+ const cat=add(''),pagesId=add(''),f1=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),f2=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+ const kids=[];pages.forEach(c=>{const cs=add(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`);kids.push(add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${cs} 0 R >>`))});
+ objs[cat-1]=`<< /Type /Catalog /Pages ${pagesId} 0 R >>`;objs[pagesId-1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+ let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const offs=[];
+ objs.forEach((o,i)=>{offs.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+ const xref=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+offs.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+ const bytes=new Uint8Array(out.length);for(let i=0;i<out.length;i++)bytes[i]=out.charCodeAt(i)&255;
+ const blob=new Blob([bytes],{type:'application/pdf'});const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=`Lernplan_${S.name.replace(/[^A-Za-zÄÖÜäöüß-]/g,'')}_Kapitel1.pdf`;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+start();
+</script>
+</body>
+</html>
