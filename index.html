@@ -186,8 +186,10 @@ function results(){
  <p class="note">Alle anderen Seiten darfst du überspringen. Die Lösungen stehen auf Seite 11. Kontrolliere selbst.</p>`:
  `<p>Wow, alles richtig! Mach im Heft die Aufgaben mit ★ oder frag nach einer Extra-Aufgabe.</p>`}
  <button class="btn" id="dl">⬇ Plan herunterladen (PDF)</button>
- <button class="btn ghost" id="again">Neu starten</button></div>`;
- document.getElementById('dl').onclick=()=>downloadPlan(rows,steps,date);
+ <button class="btn ghost" id="again">Neu starten</button>
+ <div id="next" style="display:none;margin-top:18px" class="hint"><b>Plan gespeichert! ✅</b><br>Jetzt hast du 10 Minuten Zeit zum Kopfrechnen-Training.<br>
+ <a class="btn" style="text-decoration:none" href="grundfertigkeiten.html?name=${encodeURIComponent(S.name)}">🎮 Grundfertigkeiten</a></div></div>`;
+ document.getElementById('dl').onclick=()=>{downloadPlan(rows,steps,date);const n=document.getElementById('next');n.style.display='block';n.scrollIntoView({behavior:'smooth'})};
  document.getElementById('again').onclick=()=>{if(confirmRestart()){S.conf={};S.ans={};S.step=0;start()}};
 }
 function confirmRestart(){return true}

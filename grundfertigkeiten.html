@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Grundfertigkeiten – Kopfrechnen</title>
+<style>
+:root{--teal:#2e8b7a;--teal-l:#eaf5f2;--red:#e05a47;--yel:#f2b632;--grn:#3aa05a;--ink:#222}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f7f6;color:var(--ink);font-size:19px;line-height:1.4}
+header{background:var(--teal);color:#fff;padding:12px 18px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header a{color:#fff;font-weight:400;font-size:16px}
+main{max-width:640px;margin:0 auto;padding:16px 14px 40px}
+.card{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);padding:22px;margin-bottom:16px}
+h1{font-size:26px;margin:0 0 10px}
+h2{font-size:22px;margin:0 0 8px}
+p{margin:0 0 10px}
+.btn{display:inline-block;border:0;border-radius:12px;background:var(--teal);color:#fff;font-size:20px;font-weight:700;padding:14px 24px;cursor:pointer;margin:6px 6px 0 0}
+.btn.ghost{background:#fff;color:var(--teal);border:2px solid var(--teal)}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.hud div{background:#fff;border-radius:12px;padding:8px 6px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.hud b{display:block;font-size:22px}
+.hud small{font-size:13px;color:#666}
+.lvl{display:inline-block;background:var(--teal);color:#fff;border-radius:8px;padding:2px 10px;font-size:15px;font-weight:700}
+.task{font-size:38px;font-weight:700;text-align:center;margin:18px 0 8px;letter-spacing:.5px}
+.task small{display:block;font-size:18px;font-weight:400;color:#555;margin-bottom:6px}
+.display{font-size:36px;text-align:center;border:3px solid #9cb;border-radius:14px;padding:8px;min-height:64px;margin:6px auto 12px;max-width:260px;font-weight:700}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:420px;margin:0 auto}
+.pad button{font-size:26px;padding:14px 0;border-radius:12px;border:2px solid #cfdcd8;background:#fff;cursor:pointer;font-weight:700}
+.pad button:active{background:var(--teal-l)}
+.pad .ok{background:var(--teal);color:#fff;border-color:var(--teal)}
+.pad .neg{color:var(--red)}
+.fb{border-radius:12px;padding:14px 16px;margin-top:12px;font-size:18px}
+.fb.good{background:#e6f5ea;border:2px solid var(--grn);text-align:center;font-weight:700;font-size:22px}
+.fb.bad{background:#fff3f1;border:2px solid var(--red)}
+.fb .tip{background:#fff7e0;border:1px solid #e8c15a;border-radius:10px;padding:8px 12px;margin-top:10px}
+.fb .steps{font-family:ui-monospace,Menlo,monospace;font-size:18px;margin:6px 0}
+.bar{height:8px;background:#dde7e4;border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.bar div{height:100%;background:var(--yel);transition:width .3s}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.badge{background:var(--teal-l);border:2px solid var(--teal);border-radius:12px;padding:6px 10px;font-size:16px}
+.badge.off{opacity:.3;filter:grayscale(1)}
+.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+table{width:100%;border-collapse:collapse;font-size:17px}
+td{padding:6px 4px;border-bottom:1px solid #e2ebe8}
+.note{font-size:15px;color:#555}
+</style>
+</head>
+<body>
+<header><span>🎮 Grundfertigkeiten · Kopfrechnen</span><a href="index.html">← zum Mathe-Check</a></header>
+<main id="app"></main>
+<script>
+"use strict";
+const app=document.getElementById('app');
+const NAME=(new URLSearchParams(location.search).get('name')||'').replace(/[^A-Za-zÄÖÜäöüßÀ-ÿ\-]/g,'').slice(0,20);
+const GAME_SECONDS=600;
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const nz=(a,b)=>{let v;do{v=ri(a,b)}while(v===0);return v};
+const m=v=>v<0?'−'+(-v):String(v);           // schöne Minuszahl
+const p=v=>v<0?'('+m(v)+')':String(v);        // Klammer um negative Zahl
+const LEVELS=[
+ {name:'Plus und Minus',icon:'➕'},
+ {name:'Mal und Geteilt',icon:'✖️'},
+ {name:'Punkt vor Strich',icon:'🎯'},
+ {name:'Klammern',icon:'🧩'},
+ {name:'Terme mit x',icon:'🧠'}
+];
+// ---------- Aufgaben-Generatoren: {q, a, steps, tip, traps:[{v,msg}]}
+function genAdd(){
+ const t=ri(0,3);let a=nz(-15,15),b=nz(-15,15);
+ if(t===0){ // a + b
+  const r=a+b;return{q:`${m(a)} + ${p(b)}`,a:r,steps:b<0?`${m(a)} + ${p(b)} = ${m(a)} − ${-b} = ${m(r)}`:`${m(a)} + ${b} = ${m(r)}`,
+   tip:b<0?'Plus eine negative Zahl heißt: nach links gehen, also minus rechnen.':'Starte bei der ersten Zahl auf der Zahlengeraden und gehe nach rechts.',
+   traps:[{v:-r,msg:'Das Vorzeichen stimmt nicht.'},{v:a-b,msg:'Du hast minus gerechnet statt plus.'}],type:'Plus/Minus mit negativen Zahlen'};
+ }
+ if(t===1){ // a − b (b>0)
+  b=ri(2,15);const r=a-b;return{q:`${m(a)} − ${b}`,a:r,steps:`${m(a)} − ${b} = ${m(r)}`,
+   tip:'Minus heißt: auf der Zahlengeraden nach links gehen.',traps:[{v:-r,msg:'Das Vorzeichen stimmt nicht.'},{v:a+b,msg:'Du hast plus gerechnet statt minus.'}],type:'Plus/Minus mit negativen Zahlen'};
+ }
+ if(t===2){ // a − (−b)
+  b=ri(2,12);const r=a+b;return{q:`${m(a)} − (−${b})`,a:r,steps:`${m(a)} − (−${b}) = ${m(a)} + ${b} = ${m(r)}`,
+   tip:'Minus und Minus direkt hintereinander wird zu Plus:  − (−3) = + 3',traps:[{v:a-b,msg:'Achtung: − (−'+b+') ist das Gleiche wie + '+b+'.'},{v:-r,msg:'Das Vorzeichen stimmt nicht.'}],type:'Minus minus'};
+ }
+ // −a − b
+ a=ri(2,15);b=ri(2,15);const r=-a-b;return{q:`−${a} − ${b}`,a:r,steps:`−${a} − ${b} = −${a+b}`,
+  tip:'Du startest schon im Minus und gehst noch weiter nach links. Das Ergebnis wird also noch kleiner.',traps:[{v:-a+b,msg:'Du bist nach rechts gegangen. Minus heißt nach links.'},{v:a+b,msg:'Das Ergebnis muss negativ sein.'}],type:'Plus/Minus mit negativen Zahlen'};
+}
+function genMul(){
+ const a=nz(-10,10),b=nz(-10,10);
+ if(Math.random()<.55){const r=a*b;return{q:`${m(a)} · ${p(b)}`,a:r,steps:`${m(Math.abs(a))} · ${Math.abs(b)} = ${Math.abs(r)}, Vorzeichen: ${(a<0)===(b<0)?'gleich → plus':'verschieden → minus'} → ${m(r)}`,
+  tip:'Vorzeichenregel: gleiche Vorzeichen → plus, verschiedene Vorzeichen → minus.',traps:[{v:-r,msg:'Die Zahl stimmt, aber das Vorzeichen ist falsch.'},{v:a+b,msg:'Du hast plus gerechnet. Hier steht · (mal).'}],type:'Mal und Geteilt mit Vorzeichen'};}
+ const r=a,d=b,n=r*d;return{q:`${m(n)} : ${p(d)}`,a:r,steps:`${Math.abs(n)} : ${Math.abs(d)} = ${Math.abs(r)}, Vorzeichen: ${(n<0)===(d<0)?'gleich → plus':'verschieden → minus'} → ${m(r)}`,
+  tip:'Beim Teilen gilt dieselbe Vorzeichenregel wie beim Malnehmen.',traps:[{v:-r,msg:'Die Zahl stimmt, aber das Vorzeichen ist falsch.'}],type:'Mal und Geteilt mit Vorzeichen'};
+}
+function genPvS(){
+ const a=nz(-12,12),b=ri(2,9),c=nz(-6,6),plus=Math.random()<.5;
+ const prod=b*c,r=plus?a+prod:a-prod;
+ return{q:`${m(a)} ${plus?'+':'−'} ${b} · ${p(c)}`,a:r,steps:`zuerst ${b} · ${p(c)} = ${m(prod)}, dann ${m(a)} ${plus?'+':'−'} ${p(prod)}${prod<0?` = ${m(a)} ${plus?'−':'+'} ${-prod}`:''} = ${m(r)}`,
+  tip:'Punkt vor Strich: Zuerst · und :, danach + und −.',traps:[{v:plus?(a+b)*c:(a-b)*c,msg:'Du hast von links nach rechts gerechnet. Punkt vor Strich!'},{v:plus?a-prod:a+prod,msg:'Achte auf das Vorzeichen beim Malnehmen.'}],type:'Punkt vor Strich'};
+}
+function genKl(){
+ const a=nz(-9,9),b=nz(-9,9),c=nz(-5,5),plus=Math.random()<.5;
+ const inner=plus?a+b:a-b,r=inner*c;
+ if(inner===0)return genKl();
+ return{q:`(${m(a)} ${plus?'+':'−'} ${p(b)}) · ${p(c)}`,a:r,steps:`zuerst die Klammer: ${m(a)} ${plus?'+':'−'} ${p(b)} = ${m(inner)}, dann ${p(inner)} · ${p(c)} = ${m(r)}`,
+  tip:'Klammern zuerst! Rechne erst das Innere der Klammer aus.',traps:[{v:plus?a+b*c:a-b*c,msg:'Du hast die Klammer nicht zuerst gerechnet.'},{v:-r,msg:'Achte auf die Vorzeichenregel beim Malnehmen.'}],type:'Klammern'};
+}
+function genTerm(){
+ const t=ri(0,2),x=nz(-5,5);
+ if(t===0){const k=ri(2,6),c=nz(-9,9),r=k*x+c;return{q:`<small>Setze x = ${m(x)} ein:</small>${k} · x ${c<0?'−':'+'} ${Math.abs(c)}`,a:r,
+  steps:`${k} · ${p(x)} ${c<0?'−':'+'} ${Math.abs(c)} = ${m(k*x)} ${c<0?'−':'+'} ${Math.abs(c)} = ${m(r)}`,tip:'Setze die Zahl für x ein. Negative Zahlen in Klammern: 3 · x mit x = −2 ist 3 · (−2).',
+  traps:[{v:k*Math.abs(x)+c,msg:'Du hast das Minus von x vergessen. Setze x mit Klammer ein.'},{v:k+x+c,msg:'3x heißt 3 · x, nicht 3 + x.'}],type:'Terme mit x'};}
+ if(t===1){const c=nz(-6,6),k=ri(2,5),r=k*(x+c);if(x+c===0)return genTerm();return{q:`<small>Setze x = ${m(x)} ein:</small>${k} · (x ${c<0?'−':'+'} ${Math.abs(c)})`,a:r,
+  steps:`${k} · (${m(x)} ${c<0?'−':'+'} ${Math.abs(c)}) = ${k} · ${p(x+c)} = ${m(r)}`,tip:'Erst die Klammer ausrechnen, dann malnehmen.',
+  traps:[{v:k*x+c,msg:'Das ' + k + ' · gilt für die ganze Klammer.'}],type:'Terme mit x'};}
+ const c=nz(-10,10),r=c-x;return{q:`<small>Setze x = ${m(x)} ein:</small>${m(c)} − x`,a:r,steps:`${m(c)} − ${p(x)} = ${m(r)}`,
+  tip:'Minus eine negative Zahl wird plus: 5 − (−2) = 5 + 2.',traps:[{v:c+x,msg:'Achtung beim Minus vor dem x. Setze x mit Klammer ein.'}],type:'Terme mit x'};
+}
+const GENS=[genAdd,genMul,genPvS,genKl,genTerm];
+
+// ---------- Spielzustand
+const G={pts:0,streak:0,best:0,right:0,wrong:0,lvl:0,lvlRight:0,timeLeft:GAME_SECONDS,timer:null,cur:null,input:'',errors:{},lock:false};
+const NEED=5; // richtige Antworten bis zum nächsten Level
+const BADGES=[{id:'s5',t:'🔥 5 in Folge',ok:()=>G.best>=5},{id:'s10',t:'⚡ 10 in Folge',ok:()=>G.best>=10},{id:'r20',t:'🏅 20 richtig',ok:()=>G.right>=20},{id:'l5',t:'🧠 Terme-Profi',ok:()=>G.lvl>=4},{id:'p500',t:'💎 500 Punkte',ok:()=>G.pts>=500}];
+let HS=0;try{HS=+localStorage.getItem('ilf6_hs')||0}catch(e){}
+
+function intro(){
+ app.innerHTML=`<div class="card"><h1>${NAME?'Hallo '+NAME+'! ':''}Kopfrechen-Training 🎮</h1>
+ <p>Du hast <b>10 Minuten</b>. Rechne so viele Aufgaben wie möglich <b>im Kopf</b>.</p>
+ <p>Es gibt 5 Level:</p>
+ <p>${LEVELS.map((l,i)=>`${l.icon} ${i+1}. ${l.name}`).join('<br>')}</p>
+ <p>Nach ${NEED} richtigen Aufgaben kommst du ins nächste Level. Für Serien gibt es <b>Extra-Punkte</b> 🔥.</p>
+ <p class="note">Bei einem Fehler bekommst du eine Erklärung und einen Tipp. Lies sie genau!</p>
+ ${HS?`<p class="note">Rekord auf diesem Gerät: ${HS} Punkte</p>`:''}
+ <button class="btn" id="go">Start ▶</button></div>`;
+ document.getElementById('go').onclick=startGame;
+}
+function startGame(){
+ Object.assign(G,{pts:0,streak:0,best:0,right:0,wrong:0,lvl:0,lvlRight:0,timeLeft:GAME_SECONDS,errors:{}});
+ clearInterval(G.timer);G.timer=setInterval(()=>{G.timeLeft--;const el=document.getElementById('time');if(el)el.textContent=fmt(G.timeLeft);if(G.timeLeft<=0){clearInterval(G.timer);end()}},1000);
+ next();
+}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function next(){G.cur=GENS[G.lvl]();G.input='';G.lock=false;draw()}
+function draw(fb){
+ const L=LEVELS[G.lvl];
+ app.innerHTML=`<div class="hud"><div><b id="time">${fmt(G.timeLeft)}</b><small>Zeit</small></div><div><b id="pts">${G.pts}</b><small>Punkte</small></div><div><b>${G.streak}${G.streak>=3?'🔥':''}</b><small>Serie</small></div><div><b>${G.right}</b><small>richtig</small></div></div>
+ <div class="card"><span class="lvl">Level ${G.lvl+1}: ${L.icon} ${L.name}</span>
+ <div class="bar"><div style="width:${G.lvl===4?100:Math.round(100*G.lvlRight/NEED)}%"></div></div>
+ <div class="task" id="task">${G.cur.q} = ?</div>
+ ${fb||`<div class="display" id="disp">${G.input?G.input.replace('-','−'):'&nbsp;'}</div>
+ <div class="pad">${[7,8,9,'⌫',4,5,6,'±',1,2,3,'',0].map(k=>k===''?'<span></span>':`<button data-k="${k}" class="${k==='±'?'neg':''}">${k==='±'?'+/−':k}</button>`).join('')}<button class="ok" data-k="ok" style="grid-column:span 3">OK ✓</button></div>`}
+ </div>`;
+ app.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>key(b.dataset.k));
+ const w=document.getElementById('weiter');if(w)w.onclick=next;
+}
+function key(k){
+ if(G.lock)return;
+ if(k==='⌫')G.input=G.input.slice(0,-1);
+ else if(k==='±')G.input=G.input.startsWith('-')?G.input.slice(1):'-'+G.input;
+ else if(k==='ok'){if(G.input&&G.input!=='-')check();return}
+ else if(G.input.replace('-','').length<4)G.input+=k;
+ const d=document.getElementById('disp');if(d)d.innerHTML=G.input?G.input.replace('-','−'):'&nbsp;';
+}
+document.addEventListener('keydown',e=>{
+ if(!G.cur||G.timeLeft<=0)return;
+ if(document.getElementById('weiter')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();next();return}
+ if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='-')key('±');else if(e.key==='Backspace')key('⌫');else if(e.key==='Enter')key('ok');
+});
+function check(){
+ G.lock=true;const v=parseInt(G.input,10),c=G.cur;
+ if(v===c.a){
+  G.streak++;G.best=Math.max(G.best,G.streak);G.right++;G.lvlRight++;
+  const bonus=G.streak>=10?10:G.streak>=5?5:G.streak>=3?2:0;const gain=10+5*G.lvl+bonus;G.pts+=gain;
+  let up='';if(G.lvl<4&&G.lvlRight>=NEED){G.lvl++;G.lvlRight=0;up=`<br>⬆️ Level ${G.lvl+1}: ${LEVELS[G.lvl].name}!`}
+  draw(`<div class="fb good pop">Richtig! +${gain}${bonus?' (Serien-Bonus 🔥)':''}${up}</div>`);
+  setTimeout(()=>{if(G.timeLeft>0)next()},up?1600:800);
+ } else {
+  G.streak=0;G.wrong++;G.errors[c.type]=(G.errors[c.type]||0)+1;
+  const trap=c.traps.find(t=>t.v===v&&t.v!==c.a);
+  draw(`<div class="fb bad shake"><b>Leider falsch.</b> Du hast ${m(v)}. Richtig ist <b>${m(c.a)}</b>.
+   ${trap?`<p style="margin:8px 0 0"><b>Dein Fehler:</b> ${trap.msg}</p>`:''}
+   <div class="steps">So geht's: ${c.steps}</div>
+   <div class="tip">💡 <b>Tipp:</b> ${c.tip}</div>
+   <button class="btn" id="weiter">Weiter ▶</button></div>`);
+ }
+}
+function end(){
+ G.cur=null;
+ if(G.pts>HS){HS=G.pts;try{localStorage.setItem('ilf6_hs',HS)}catch(e){}}
+ const errs=Object.entries(G.errors).sort((a,b)=>b[1]-a[1]);
+ const stars=G.right>=30?3:G.right>=15?2:G.right>=5?1:0;
+ app.innerHTML=`<div class="card"><h1>⏰ Zeit vorbei${NAME?', '+NAME:''}!</h1>
+ <p style="font-size:40px;margin:4px 0">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</p>
+ <table><tr><td>Punkte</td><td><b>${G.pts}</b>${G.pts>=HS&&G.pts>0?' 🏆 neuer Rekord!':''}</td></tr>
+ <tr><td>Richtig</td><td>${G.right}</td></tr><tr><td>Falsch</td><td>${G.wrong}</td></tr>
+ <tr><td>Längste Serie</td><td>${G.best}</td></tr><tr><td>Level erreicht</td><td>${G.lvl+1}: ${LEVELS[G.lvl].name}</td></tr></table>
+ <h2 style="margin-top:16px">Abzeichen</h2><div class="badges">${BADGES.map(b=>`<span class="badge ${b.ok()?'':'off'}">${b.t}</span>`).join('')}</div>
+ ${errs.length?`<h2 style="margin-top:16px">Das übst du noch</h2><p>${errs.map(([t,n])=>`• ${t} (${n} ${n===1?'Fehler':'Fehler'})`).join('<br>')}</p>`:'<p style="margin-top:16px">Keine Fehler – super! 🎉</p>'}
+ <button class="btn" id="again">Nochmal spielen</button></div>`;
+ document.getElementById('again').onclick=startGame;
+}
+intro();
+</script>
+</body>
+</html>
